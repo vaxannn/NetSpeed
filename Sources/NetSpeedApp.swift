@@ -33,6 +33,7 @@ struct NetSpeedLauncher {
 final class NetSpeedAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var statusItem: NSStatusItem!
     private var speedLayer: CALayer!
+    private var currentStatusWidth: CGFloat = 0
     private let speedRenderer = StatusBarSpeedRenderer()
     private var popover: NSPopover?
     private var outsideClickMonitor: Any?
@@ -43,8 +44,16 @@ final class NetSpeedAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDeleg
         setupStatusItem()
         setupLifecycleObservers()
 
-        monitor.onMenuBarUpdate = { [weak self] upText, dnText, upActive, dnActive, connected, colored in
+        monitor.onMenuBarUpdate = { [weak self] upText, dnText, upActive, dnActive, connected, colored, fontSize, unitMode in
             guard let self, let button = self.statusItem.button, let layer = self.speedLayer else { return }
+
+            let neededWidth = StatusBarSpeedRenderer.requiredWidth(fontSize: fontSize, unitMode: unitMode)
+            if abs(neededWidth - self.currentStatusWidth) > 0.5 {
+                self.currentStatusWidth = neededWidth
+                self.statusItem.length = neededWidth
+                self.updateSpeedLayerFrame(for: button, width: neededWidth)
+            }
+
             let scale = button.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0
             if let cgImg = self.speedRenderer.renderCGImageIfNeeded(
                 uploadText: upText,
@@ -53,6 +62,8 @@ final class NetSpeedAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDeleg
                 downloadActive: dnActive,
                 isConnected: connected,
                 coloredArrows: colored,
+                fontSize: fontSize,
+                width: self.currentStatusWidth,
                 appearance: button.effectiveAppearance,
                 scale: scale
             ) {
@@ -71,10 +82,15 @@ final class NetSpeedAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDeleg
         removeOutsideClickMonitor()
     }
 
-    // MARK: - Status Item (Fixed Width, Direct CALayer Updates, Zero WindowServer Constraint Spam)
+    // MARK: - Status Item (Tight Responsive Width Per Font Size, Direct CALayer Updates, Zero WindowServer Spam)
 
     private func setupStatusItem() {
-        statusItem = NSStatusBar.system.statusItem(withLength: StatusBarSpeedRenderer.fixedWidth)
+        let initialWidth = StatusBarSpeedRenderer.requiredWidth(
+            fontSize: CGFloat(monitor.menuBarFontSize),
+            unitMode: monitor.unitMode
+        )
+        currentStatusWidth = initialWidth
+        statusItem = NSStatusBar.system.statusItem(withLength: initialWidth)
         guard let button = statusItem.button else { return }
 
         button.title = ""
@@ -85,18 +101,22 @@ final class NetSpeedAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDeleg
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
         let layer = CALayer()
-        let h = button.bounds.height > 0 ? button.bounds.height : StatusBarSpeedRenderer.fixedHeight
-        let yOffset = floor((h - StatusBarSpeedRenderer.fixedHeight) * 0.5)
-        layer.frame = CGRect(
-            x: 0,
-            y: yOffset,
-            width: StatusBarSpeedRenderer.fixedWidth,
-            height: StatusBarSpeedRenderer.fixedHeight
-        )
         layer.contentsGravity = .center
         layer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
         button.layer?.addSublayer(layer)
         speedLayer = layer
+        updateSpeedLayerFrame(for: button, width: initialWidth)
+    }
+
+    private func updateSpeedLayerFrame(for button: NSStatusBarButton, width: CGFloat) {
+        guard let layer = speedLayer else { return }
+        let buttonH = button.bounds.height > 0 ? button.bounds.height : 22
+        let canvasH = StatusBarSpeedRenderer.canvasHeight
+        let yOffset = floor((buttonH - canvasH) * 0.5)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.frame = CGRect(x: 0, y: yOffset, width: width, height: canvasH)
+        CATransaction.commit()
     }
 
     @objc private func handleStatusBarClick(_ sender: NSStatusBarButton) {

@@ -222,6 +222,12 @@ public final class NetSpeedMonitor {
     private static let unitModeKey = "netspeed_mac_unit_mode_v1"
     private static let scopeKey = "netspeed_mac_scope_v1"
     private static let coloredArrowsKey = "netspeed_mac_colored_arrows_v1"
+    private static let menuBarFontSizeKey = "netspeed_mac_menubar_font_size_v1"
+
+    public static let minMenuBarFontSize: Double = 9.0
+    public static let maxMenuBarFontSize: Double = 13.0
+    public static let defaultMenuBarFontSize: Double = 11.0
+    public static let menuBarFontSizeStep: Double = 0.5
 
     public var selectedScope: NetSpeedScope = {
         if let raw = UserDefaults.standard.string(forKey: "netspeed_mac_scope_v1"),
@@ -261,6 +267,36 @@ public final class NetSpeedMonitor {
         }
     }
 
+    public var menuBarFontSize: Double = {
+        let saved = UserDefaults.standard.double(forKey: "netspeed_mac_menubar_font_size_v1")
+        if saved >= 9.0 && saved <= 13.0 {
+            return (saved * 2.0).rounded() / 2.0
+        }
+        return 11.0
+    }() {
+        didSet {
+            let clamped = min(Self.maxMenuBarFontSize, max(Self.minMenuBarFontSize, (menuBarFontSize * 2.0).rounded() / 2.0))
+            if clamped != menuBarFontSize {
+                menuBarFontSize = clamped
+                return
+            }
+            UserDefaults.standard.set(menuBarFontSize, forKey: Self.menuBarFontSizeKey)
+            notifyMenuBar()
+        }
+    }
+
+    public func increaseMenuBarFontSize() {
+        menuBarFontSize = min(Self.maxMenuBarFontSize, menuBarFontSize + Self.menuBarFontSizeStep)
+    }
+
+    public func decreaseMenuBarFontSize() {
+        menuBarFontSize = max(Self.minMenuBarFontSize, menuBarFontSize - Self.menuBarFontSizeStep)
+    }
+
+    public func resetMenuBarFontSize() {
+        menuBarFontSize = Self.defaultMenuBarFontSize
+    }
+
     public var refreshInterval: NetSpeedRefreshInterval = {
         let saved = UserDefaults.standard.double(forKey: "netspeed_mac_refresh_interval_v1")
         return NetSpeedRefreshInterval(rawValue: saved) ?? .one
@@ -294,7 +330,16 @@ public final class NetSpeedMonitor {
     public private(set) var downloadHistory: [Double] = Array(repeating: 0, count: 28)
 
     // Direct zero-overhead callback for the AppKit status bar view
-    public var onMenuBarUpdate: ((_ uploadText: String, _ downloadText: String, _ upActive: Bool, _ downActive: Bool, _ isConnected: Bool, _ coloredArrows: Bool) -> Void)?
+    public var onMenuBarUpdate: ((
+        _ uploadText: String,
+        _ downloadText: String,
+        _ upActive: Bool,
+        _ downActive: Bool,
+        _ isConnected: Bool,
+        _ coloredArrows: Bool,
+        _ fontSize: CGFloat,
+        _ unitMode: NetSpeedUnitMode
+    ) -> Void)?
 
     private let sampleQueue = DispatchQueue(label: "am.vaxan.netspeed.sampler", qos: .utility)
     private let sampler = KernelCounterSampler()
@@ -461,7 +506,7 @@ public final class NetSpeedMonitor {
         let dn = currentDownloadBps
         let upStr = Self.formatMenuBarSpeed(up, mode: unitMode)
         let dnStr = Self.formatMenuBarSpeed(dn, mode: unitMode)
-        onMenuBarUpdate?(upStr, dnStr, up >= 1024, dn >= 1024, isConnected, coloredMenuBarArrows)
+        onMenuBarUpdate?(upStr, dnStr, up >= 1024, dn >= 1024, isConnected, coloredMenuBarArrows, CGFloat(menuBarFontSize), unitMode)
     }
 
     // MARK: - Formatting Helpers

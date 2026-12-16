@@ -97,6 +97,7 @@ echo "🔨 Compiling NetSpeed (arm64, Swift optimized release)..."
 swiftc -O -whole-module-optimization \
     -target arm64-apple-macos14.0 \
     -framework AppKit \
+    -framework CoreText \
     -framework SwiftUI \
     -framework Network \
     -framework SystemConfiguration \

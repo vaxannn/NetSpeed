@@ -435,7 +435,7 @@ struct NetSpeedPopoverView: View {
     // MARK: - Inline Settings Panel
 
     private var settingsContent: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 11) {
             HStack {
                 Text("NetSpeed Կարգավորումներ")
                     .font(.system(size: 14.5, weight: .semibold))
@@ -494,7 +494,111 @@ struct NetSpeedPopoverView: View {
                     .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.65)
             )
 
-            // 2. Unit Mode
+            // 2. Menu Bar Text Size (- / + responsive control)
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    Text("Մենյու բարի տառաչափ")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.88))
+
+                    Spacer()
+
+                    if abs(monitor.menuBarFontSize - NetSpeedMonitor.defaultMenuBarFontSize) > 0.01 {
+                        Button {
+                            monitor.resetMenuBarFontSize()
+                        } label: {
+                            Text("Լռելյայն")
+                                .font(.system(size: 9.5, weight: .medium))
+                                .foregroundStyle(cyanAccent.opacity(0.9))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2.5)
+                                .background(cyanAccent.opacity(0.12), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Text(String(format: "%.1f pt", monitor.menuBarFontSize))
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.92))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2.5)
+                        .background(Color.white.opacity(0.08), in: Capsule())
+                }
+
+                HStack(spacing: 8) {
+                    let canDecrease = monitor.menuBarFontSize > NetSpeedMonitor.minMenuBarFontSize + 0.01
+                    let canIncrease = monitor.menuBarFontSize < NetSpeedMonitor.maxMenuBarFontSize - 0.01
+
+                    Button {
+                        monitor.decreaseMenuBarFontSize()
+                    } label: {
+                        Image(systemName: "minus")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(canDecrease ? .white : .white.opacity(0.28))
+                            .frame(width: 34, height: 28)
+                            .background(Color.white.opacity(canDecrease ? 0.095 : 0.04), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(canDecrease ? 0.12 : 0.04), lineWidth: 0.6)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canDecrease)
+                    .help("Փոքրացնել տառաչափը")
+
+                    // Interactive visual step bar (9.0 .. 13.0 pt in 0.5 pt steps)
+                    HStack(spacing: 4) {
+                        let steps = stride(
+                            from: NetSpeedMonitor.minMenuBarFontSize,
+                            through: NetSpeedMonitor.maxMenuBarFontSize,
+                            by: NetSpeedMonitor.menuBarFontSizeStep
+                        ).map { $0 }
+                        ForEach(steps, id: \.self) { sizeVal in
+                            let isActive = sizeVal <= monitor.menuBarFontSize + 0.01
+                            let isCurrent = abs(sizeVal - monitor.menuBarFontSize) < 0.01
+                            Button {
+                                monitor.menuBarFontSize = sizeVal
+                            } label: {
+                                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                                    .fill(isCurrent ? cyanAccent : (isActive ? Color.white.opacity(0.55) : Color.white.opacity(0.12)))
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: isCurrent ? 8 : 5)
+                                    .frame(height: 24)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Button {
+                        monitor.increaseMenuBarFontSize()
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(canIncrease ? .black : .white.opacity(0.28))
+                            .frame(width: 34, height: 28)
+                            .background(
+                                (canIncrease ? cyanAccent : Color.white.opacity(0.04)),
+                                in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canIncrease)
+                    .help("Մեծացնել տառաչափը")
+                }
+
+                Text("Արագության թվերի չափը վերևի բարում (9.0–13.0 pt)")
+                    .font(.system(size: 9.5, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.46))
+            }
+            .padding(12)
+            .background(Color.white.opacity(0.042), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.65)
+            )
+
+            // 3. Unit Mode
             VStack(alignment: .leading, spacing: 8) {
                 Text("Չափման միավոր")
                     .font(.system(size: 11.5, weight: .semibold))
@@ -527,7 +631,7 @@ struct NetSpeedPopoverView: View {
                     .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.65)
             )
 
-            // 3. System & Appearance toggles
+            // 4. System & Appearance toggles
             VStack(spacing: 10) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {

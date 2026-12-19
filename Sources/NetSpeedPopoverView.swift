@@ -38,7 +38,7 @@ struct NetSpeedPopoverView: View {
 
     var body: some View {
         ZStack {
-            // Pure OLED obsidian canvas with whisper-subtle top radial cyan glow (from VCloud NetSpeed)
+            // Pure OLED obsidian canvas with whisper-subtle top radial cyan glow
             Color(red: 7/255, green: 9/255, blue: 13/255)
             RadialGradient(
                 colors: [cyanAccent.opacity(0.095), .clear],
@@ -188,7 +188,7 @@ struct NetSpeedPopoverView: View {
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
     }
 
-    // MARK: - Chronograph Dual Arc Gauge (VCloud Signature Design)
+    // MARK: - Chronograph Dual Arc Gauge
 
     private func compactGauge(dnFmt: NetSpeedDisplayValue, dnProgress: Double, upProgress: Double) -> some View {
         let trimMax: CGFloat = 240.0 / 360.0
@@ -703,7 +703,7 @@ struct NetSpeedPopoverView: View {
     }
 }
 
-// MARK: - Smooth Live Sparkline (from VCloud NetSpeed)
+// MARK: - Smooth Live Sparkline
 
 private struct NetSpeedSparkline: View {
     let samples: [Double]

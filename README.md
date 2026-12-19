@@ -24,13 +24,13 @@
 - **Zero Log Spam & Zero Daemon Polling:** Reads BSD `getifaddrs` (`AF_LINK` / `if_data`) directly — never invokes `CoreWLAN`, `airportd`, or background shell subprocesses.
 - **Crisp Menu Bar Typography:** Stacked `↑` / `↓` live upload & download speeds rendered via CoreText + vector arrows inside a `CALayer`-backed status item, with customizable Menu Bar font size (`9.0 – 13.0 pt`) that updates only when values change.
 - **Ultra-Low CPU & RAM:** Lazy SwiftUI popover tears down immediately on close; sampling timer pauses completely during display/Mac sleep (`0.0% CPU`) and coalesces wakeups via `DispatchSourceTimer` leeway.
-- **Rich Native Popover:** Dual-arc chronograph speed gauge, live sparkline graph, Wi-Fi / Wired interface breakdown, session totals, `KB/s · MB/s` or `Kbps · Mbps` unit toggle, adjustable refresh rate (`0.5s – 5s`), and native `SMAppService` Launch at Login.
+- **Rich Native Popover:** Dual-arc chronograph speed gauge, live sparkline graph, Wi-Fi / Wired interface breakdown, session totals, `KB/s · MB/s` or `Kbps · Mbps` unit toggle, adjustable refresh rate (`0.5s – 5s`), bilingual **English / Armenian (`EN` / `HY`)** interface, and native `SMAppService` Launch at Login.
 
 ---
 
 ## Download & Install
 
-1. Download **`NetSpeed-1.1.0.dmg`** (or `.zip`) from the [**Latest Release**](https://github.com/vaxannn/NetSpeed/releases/latest).
+1. Download **`NetSpeed-1.2.0.dmg`** (or `.zip`) from the [**Latest Release**](https://github.com/vaxannn/NetSpeed/releases/latest).
 2. Open the `.dmg`, drag **NetSpeed** into **Applications**, and launch — signed with Apple Developer ID and notarized by Apple for instant Gatekeeper approval.
 
 ---

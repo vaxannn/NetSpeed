@@ -63,6 +63,7 @@ struct NetSpeedPopoverView: View {
     // MARK: - Main Dashboard
 
     private var dashboardContent: some View {
+        let lang = monitor.language
         let mode = monitor.unitMode
         let dnFmt = NetSpeedMonitor.formatSpeed(monitor.currentDownloadBps, mode: mode)
         let upFmt = NetSpeedMonitor.formatSpeed(monitor.currentUploadBps, mode: mode)
@@ -81,14 +82,14 @@ struct NetSpeedPopoverView: View {
             HStack(spacing: 9) {
                 compactSpeedTile(
                     arrow: "arrow.down",
-                    title: "Ներբեռնում",
+                    title: nsLoc("Download", hy: "Ներբեռնում", lang: lang),
                     value: dnFmt,
                     peak: pkDnFmt.full,
                     tint: cyanAccent
                 )
                 compactSpeedTile(
                     arrow: "arrow.up",
-                    title: "Վերբեռնում",
+                    title: nsLoc("Upload", hy: "Վերբեռնում", lang: lang),
                     value: upFmt,
                     peak: pkUpFmt.full,
                     tint: violetAccent
@@ -145,7 +146,7 @@ struct NetSpeedPopoverView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 10, weight: .semibold))
-                    Text(monitor.refreshInterval.shortLabel)
+                    Text(monitor.refreshInterval.shortLabel(for: monitor.language))
                         .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
                 }
                 .foregroundStyle(.white.opacity(0.78))
@@ -155,7 +156,7 @@ struct NetSpeedPopoverView: View {
                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.09), lineWidth: 0.6))
             }
             .buttonStyle(.plain)
-            .help("NetSpeed կարգավորումներ")
+            .help(nsLoc("NetSpeed Settings", hy: "NetSpeed կարգավորումներ", lang: monitor.language))
         }
     }
 
@@ -170,7 +171,7 @@ struct NetSpeedPopoverView: View {
                         monitor.selectedScope = scope
                     }
                 } label: {
-                    Text(scope.rawValue)
+                    Text(scope.localizedTitle(for: monitor.language))
                         .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
                         .foregroundStyle(isSelected ? .black : .white.opacity(0.62))
                         .frame(maxWidth: .infinity)
@@ -262,7 +263,7 @@ struct NetSpeedPopoverView: View {
                     .foregroundStyle(cyanAccent)
                     .tracking(0.3)
 
-                Text("Ներբեռնում")
+                Text(nsLoc("Download", hy: "Ներբեռնում", lang: monitor.language))
                     .font(.system(size: 9.5, weight: .medium))
                     .foregroundStyle(.white.opacity(0.42))
                     .padding(.top, 1)
@@ -315,7 +316,7 @@ struct NetSpeedPopoverView: View {
                     .foregroundStyle(tint.opacity(0.9))
             }
 
-            Text("Պիկ՝ \(peak)")
+            Text(nsLoc("Peak: \(peak)", hy: "Պիկ՝ \(peak)", lang: monitor.language))
                 .font(.system(size: 9.5, weight: .medium).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.38))
                 .lineLimit(1)
@@ -338,7 +339,7 @@ struct NetSpeedPopoverView: View {
 
         return VStack(alignment: .leading, spacing: 7) {
             HStack {
-                Text("Ուղիղ գրաֆիկ")
+                Text(nsLoc("Live Graph", hy: "Ուղիղ գրաֆիկ", lang: monitor.language))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.50))
                 Spacer()
@@ -369,7 +370,7 @@ struct NetSpeedPopoverView: View {
     private var sessionCard: some View {
         HStack(spacing: 8) {
             HStack(spacing: 5) {
-                Text("Սեսիա")
+                Text(nsLoc("Session", hy: "Սեսիա", lang: monitor.language))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.46))
                 Text("↓ \(NetSpeedMonitor.formatBytes(monitor.sessionRxBytes))")
@@ -394,7 +395,7 @@ struct NetSpeedPopoverView: View {
                     .background(Color.white.opacity(0.07), in: Circle())
             }
             .buttonStyle(.plain)
-            .help("Զրոյացնել սեսիան")
+            .help(nsLoc("Reset session", hy: "Զրոյացնել սեսիան", lang: monitor.language))
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 7)
@@ -409,7 +410,7 @@ struct NetSpeedPopoverView: View {
 
     private var footerBar: some View {
         HStack {
-            Text("BSD getifaddrs · 0 ֆոնային լոգ")
+            Text(nsLoc("BSD getifaddrs · 0 background logs", hy: "BSD getifaddrs · 0 ֆոնային լոգ", lang: monitor.language))
                 .font(.system(size: 9.5, weight: .regular))
                 .foregroundStyle(.white.opacity(0.34))
             Spacer()
@@ -419,7 +420,7 @@ struct NetSpeedPopoverView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "power")
                         .font(.system(size: 9.5, weight: .semibold))
-                    Text("Դուրս գալ")
+                    Text(nsLoc("Quit", hy: "Դուրս գալ", lang: monitor.language))
                         .font(.system(size: 10, weight: .medium))
                 }
                 .foregroundStyle(.white.opacity(0.58))
@@ -435,9 +436,10 @@ struct NetSpeedPopoverView: View {
     // MARK: - Inline Settings Panel
 
     private var settingsContent: some View {
-        VStack(alignment: .leading, spacing: 11) {
+        let lang = monitor.language
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("NetSpeed Կարգավորումներ")
+                Text(nsLoc("NetSpeed Settings", hy: "NetSpeed Կարգավորումներ", lang: lang))
                     .font(.system(size: 14.5, weight: .semibold))
                     .foregroundStyle(.white)
                 Spacer()
@@ -457,7 +459,7 @@ struct NetSpeedPopoverView: View {
 
             // 1. Refresh Interval
             VStack(alignment: .leading, spacing: 8) {
-                Text("Թարմացման ռիթմ")
+                Text(nsLoc("Refresh Interval", hy: "Թարմացման ռիթմ", lang: lang))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.88))
 
@@ -469,7 +471,7 @@ struct NetSpeedPopoverView: View {
                                 monitor.refreshInterval = option
                             }
                         } label: {
-                            Text(option.shortLabel)
+                            Text(option.shortLabel(for: lang))
                                 .font(.system(size: 11, weight: selected ? .bold : .medium).monospacedDigit())
                                 .foregroundStyle(selected ? .black : .white.opacity(0.75))
                                 .frame(maxWidth: .infinity)
@@ -483,7 +485,7 @@ struct NetSpeedPopoverView: View {
                     }
                 }
 
-                Text(monitor.refreshInterval.caption)
+                Text(monitor.refreshInterval.caption(for: lang))
                     .font(.system(size: 10, weight: .regular))
                     .foregroundStyle(.white.opacity(0.48))
             }
@@ -497,7 +499,7 @@ struct NetSpeedPopoverView: View {
             // 2. Menu Bar Text Size (- / + responsive control)
             VStack(alignment: .leading, spacing: 9) {
                 HStack {
-                    Text("Մենյու բարի տառաչափ")
+                    Text(nsLoc("Menu Bar Font Size", hy: "Մենյու բարի տառաչափ", lang: lang))
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.88))
 
@@ -507,7 +509,7 @@ struct NetSpeedPopoverView: View {
                         Button {
                             monitor.resetMenuBarFontSize()
                         } label: {
-                            Text("Լռելյայն")
+                            Text(nsLoc("Default", hy: "Լռելյայն", lang: lang))
                                 .font(.system(size: 9.5, weight: .medium))
                                 .foregroundStyle(cyanAccent.opacity(0.9))
                                 .padding(.horizontal, 7)
@@ -544,7 +546,7 @@ struct NetSpeedPopoverView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(!canDecrease)
-                    .help("Փոքրացնել տառաչափը")
+                    .help(nsLoc("Decrease font size", hy: "Փոքրացնել տառաչափը", lang: lang))
 
                     // Interactive visual step bar (9.0 .. 13.0 pt in 0.5 pt steps)
                     HStack(spacing: 4) {
@@ -584,10 +586,10 @@ struct NetSpeedPopoverView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(!canIncrease)
-                    .help("Մեծացնել տառաչափը")
+                    .help(nsLoc("Increase font size", hy: "Մեծացնել տառաչափը", lang: lang))
                 }
 
-                Text("Արագության թվերի չափը վերևի բարում (9.0–13.0 pt)")
+                Text(nsLoc("Speed text size in the menu bar (9.0–13.0 pt)", hy: "Արագության թվերի չափը վերևի բարում (9.0–13.0 pt)", lang: lang))
                     .font(.system(size: 9.5, weight: .regular))
                     .foregroundStyle(.white.opacity(0.46))
             }
@@ -600,7 +602,7 @@ struct NetSpeedPopoverView: View {
 
             // 3. Unit Mode
             VStack(alignment: .leading, spacing: 8) {
-                Text("Չափման միավոր")
+                Text(nsLoc("Speed Unit", hy: "Չափման միավոր", lang: lang))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.88))
 
@@ -631,14 +633,56 @@ struct NetSpeedPopoverView: View {
                     .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.65)
             )
 
-            // 4. System & Appearance toggles
+            // 4. Language (EN / HY)
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "globe")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(cyanAccent)
+                    Text(nsLoc("Language", hy: "Լեզու", lang: lang))
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.88))
+                }
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    ForEach(NetSpeedLanguage.allCases) { option in
+                        let selected = (monitor.language == option)
+                        Button {
+                            withAnimation(.easeOut(duration: 0.15)) {
+                                monitor.language = option
+                            }
+                        } label: {
+                            Text(option.shortCode)
+                                .font(.system(size: 10.5, weight: selected ? .bold : .medium))
+                                .foregroundStyle(selected ? .black : .white.opacity(0.75))
+                                .frame(width: 44, height: 24)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .fill(selected ? cyanAccent : Color.white.opacity(0.065))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(Color.white.opacity(0.042), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.65)
+            )
+
+            // 5. System & Appearance toggles
             VStack(spacing: 10) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Միացնել Mac-ի հետ")
+                        Text(nsLoc("Launch at Login", hy: "Միացնել Mac-ի հետ", lang: lang))
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(.white.opacity(0.90))
-                        Text("Ավտոմատ բացվելու է մենյու բարում")
+                        Text(nsLoc("Start automatically in the menu bar", hy: "Ավտոմատ բացվելու է մենյու բարում", lang: lang))
                             .font(.system(size: 9.5))
                             .foregroundStyle(.white.opacity(0.45))
                     }
@@ -660,10 +704,10 @@ struct NetSpeedPopoverView: View {
 
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Գունավոր սլաքներ մենյու բարում")
+                        Text(nsLoc("Colored Menu Bar Arrows", hy: "Գունավոր սլաքներ մենյու բարում", lang: lang))
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(.white.opacity(0.90))
-                        Text("Երկնագույն ↓ և մանուշակագույն ↑")
+                        Text(nsLoc("Cyan ↓ and violet ↑ indicators", hy: "Երկնագույն ↓ և մանուշակագույն ↑", lang: lang))
                             .font(.system(size: 9.5))
                             .foregroundStyle(.white.opacity(0.45))
                     }
@@ -685,7 +729,7 @@ struct NetSpeedPopoverView: View {
             Button {
                 onQuit()
             } label: {
-                Text("Դուրս գալ NetSpeed-ից")
+                Text(nsLoc("Quit NetSpeed", hy: "Դուրս գալ NetSpeed-ից", lang: lang))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.86))
                     .frame(maxWidth: .infinity)

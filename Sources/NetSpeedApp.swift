@@ -207,27 +207,42 @@ final class NetSpeedAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDeleg
         if popover?.isShown == true {
             closePopover()
         }
+        let lang = monitor.language
         let menu = NSMenu()
 
-        let resetItem = NSMenuItem(title: "Զրոյացնել սեսիան", action: #selector(handleResetSession), keyEquivalent: "")
+        let resetItem = NSMenuItem(
+            title: nsLoc("Reset Session", hy: "Զրոյացնել սեսիան", lang: lang),
+            action: #selector(handleResetSession),
+            keyEquivalent: ""
+        )
         resetItem.target = self
         menu.addItem(resetItem)
 
-        let unitTitle = monitor.unitMode == .bytes ? "Փոխել Mbps-ի (բիթ/վ)" : "Փոխել MB/s-ի (բայթ/վ)"
+        let unitTitle = monitor.unitMode == .bytes
+            ? nsLoc("Switch to Mbps (bits/s)", hy: "Փոխել Mbps-ի (բիթ/վ)", lang: lang)
+            : nsLoc("Switch to MB/s (bytes/s)", hy: "Փոխել MB/s-ի (բայթ/վ)", lang: lang)
         let unitItem = NSMenuItem(title: unitTitle, action: #selector(handleToggleUnit), keyEquivalent: "")
         unitItem.target = self
         menu.addItem(unitItem)
 
         menu.addItem(.separator())
 
-        let loginItem = NSMenuItem(title: "Միացնել Mac-ի հետ", action: #selector(handleToggleLogin), keyEquivalent: "")
+        let loginItem = NSMenuItem(
+            title: nsLoc("Launch at Login", hy: "Միացնել Mac-ի հետ", lang: lang),
+            action: #selector(handleToggleLogin),
+            keyEquivalent: ""
+        )
         loginItem.target = self
         loginItem.state = isLaunchAtLoginEnabled() ? .on : .off
         menu.addItem(loginItem)
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "Դուրս գալ NetSpeed-ից", action: #selector(handleQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(
+            title: nsLoc("Quit NetSpeed", hy: "Դուրս գալ NetSpeed-ից", lang: lang),
+            action: #selector(handleQuit),
+            keyEquivalent: "q"
+        )
         quitItem.target = self
         menu.addItem(quitItem)
 

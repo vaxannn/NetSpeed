@@ -4,12 +4,65 @@ import Network
 import Observation
 import SystemConfiguration
 
+public enum NetSpeedLanguage: String, CaseIterable, Identifiable, Sendable {
+    case en = "en"
+    case hy = "hy"
+
+    public var id: String { rawValue }
+
+    public var shortCode: String {
+        switch self {
+        case .en: return "EN"
+        case .hy: return "HY"
+        }
+    }
+
+    public var displayName: String {
+        switch self {
+        case .en: return "English (EN)"
+        case .hy: return "Հայերեն (HY)"
+        }
+    }
+}
+
+public func nsLoc(_ en: String, hy: String, lang: NetSpeedLanguage) -> String {
+    lang == .en ? en : hy
+}
+
+public enum NetSpeedRouteKind: Sendable {
+    case offline
+    case ethernet
+    case wifi
+    case cellular
+    case network
+
+    public func localizedLabel(for lang: NetSpeedLanguage) -> String {
+        switch self {
+        case .offline:  return nsLoc("Offline", hy: "Անցանց", lang: lang)
+        case .ethernet: return "Ethernet"
+        case .wifi:     return "Wi-Fi"
+        case .cellular: return "5G / USB"
+        case .network:  return nsLoc("Network", hy: "Ցանց", lang: lang)
+        }
+    }
+}
+
 public enum NetSpeedScope: String, CaseIterable, Identifiable, Sendable {
     case all = "Բոլորը"
     case wifi = "Wi-Fi"
     case wired = "Լարային"
 
     public var id: String { rawValue }
+
+    public func localizedTitle(for lang: NetSpeedLanguage) -> String {
+        switch (self, lang) {
+        case (.all, .en):   return "All"
+        case (.all, .hy):   return "Բոլորը"
+        case (.wifi, _):    return "Wi-Fi"
+        case (.wired, .en): return "Wired"
+        case (.wired, .hy): return "Լարային"
+        }
+    }
 }
 
 public enum NetSpeedUnitMode: String, CaseIterable, Identifiable, Sendable {
@@ -35,23 +88,33 @@ public enum NetSpeedRefreshInterval: Double, CaseIterable, Identifiable, Sendabl
 
     public var id: Double { rawValue }
 
-    public var shortLabel: String {
-        switch self {
-        case .half:  return "0.5 վ"
-        case .one:   return "1 վ"
-        case .two:   return "2 վ"
-        case .three: return "3 վ"
-        case .five:  return "5 վ"
+    public func shortLabel(for lang: NetSpeedLanguage) -> String {
+        switch (self, lang) {
+        case (.half, .en):  return "0.5s"
+        case (.one, .en):   return "1s"
+        case (.two, .en):   return "2s"
+        case (.three, .en): return "3s"
+        case (.five, .en):  return "5s"
+        case (.half, .hy):  return "0.5 վ"
+        case (.one, .hy):   return "1 վ"
+        case (.two, .hy):   return "2 վ"
+        case (.three, .hy): return "3 վ"
+        case (.five, .hy):  return "5 վ"
         }
     }
 
-    public var caption: String {
+    public func caption(for lang: NetSpeedLanguage) -> String {
         switch self {
-        case .half:  return "Արագ ռեժիմ՝ վայրկյանում 2 անգամ թարմացում"
-        case .one:   return "Հավասարակշռված և աչքի համար հաճելի (լռելյայն)"
-        case .two:   return "Հանգիստ ռիթմ՝ ամեն 2 վայրկյանը մեկ"
-        case .three: return "Դանդաղ և խնայող՝ ամեն 3 վայրկյանը մեկ"
-        case .five:  return "Առավելագույն խնայող՝ ամեն 5 վայրկյանը մեկ"
+        case .half:
+            return nsLoc("Fast mode — updates twice per second", hy: "Արագ ռեժիմ՝ վայրկյանում 2 անգամ թարմացում", lang: lang)
+        case .one:
+            return nsLoc("Balanced and easy on the eyes (default)", hy: "Հավասարակշռված և աչքի համար հաճելի (լռելյայն)", lang: lang)
+        case .two:
+            return nsLoc("Calm rhythm — updates every 2 seconds", hy: "Հանգիստ ռիթմ՝ ամեն 2 վայրկյանը մեկ", lang: lang)
+        case .three:
+            return nsLoc("Power-saving — updates every 3 seconds", hy: "Դանդաղ և խնայող՝ ամեն 3 վայրկյանը մեկ", lang: lang)
+        case .five:
+            return nsLoc("Maximum efficiency — updates every 5 seconds", hy: "Առավելագույն խնայող՝ ամեն 5 վայրկյանը մեկ", lang: lang)
         }
     }
 
@@ -223,6 +286,19 @@ public final class NetSpeedMonitor {
     private static let scopeKey = "netspeed_mac_scope_v1"
     private static let coloredArrowsKey = "netspeed_mac_colored_arrows_v1"
     private static let menuBarFontSizeKey = "netspeed_mac_menubar_font_size_v1"
+    private static let languageKey = "netspeed_mac_language_v1"
+
+    public var language: NetSpeedLanguage = {
+        if let raw = UserDefaults.standard.string(forKey: "netspeed_mac_language_v1"),
+           let lang = NetSpeedLanguage(rawValue: raw) {
+            return lang
+        }
+        return .en
+    }() {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: Self.languageKey)
+        }
+    }
 
     public static let minMenuBarFontSize: Double = 9.0
     public static let maxMenuBarFontSize: Double = 13.0
@@ -322,7 +398,10 @@ public final class NetSpeedMonitor {
     public private(set) var sessionTxBytes: UInt64 = 0
 
     // Event-driven active route state via NWPathMonitor
-    public private(set) var activeRouteLabel: String = "Wi-Fi"
+    public private(set) var activeRouteKind: NetSpeedRouteKind = .wifi
+    public var activeRouteLabel: String {
+        activeRouteKind.localizedLabel(for: language)
+    }
     public private(set) var isConnected: Bool = true
     public private(set) var isRunning: Bool = false
 
@@ -456,21 +535,21 @@ public final class NetSpeedMonitor {
         monitor.pathUpdateHandler = { [weak self, sampler] path in
             sampler.refreshInterfaceTypes()
             let ok = (path.status == .satisfied)
-            let label: String
+            let kind: NetSpeedRouteKind
             if !ok {
-                label = "Անցանց"
+                kind = .offline
             } else if path.usesInterfaceType(.wiredEthernet) {
-                label = "Ethernet"
+                kind = .ethernet
             } else if path.usesInterfaceType(.wifi) {
-                label = "Wi-Fi"
+                kind = .wifi
             } else if path.usesInterfaceType(.cellular) {
-                label = "5G / USB"
+                kind = .cellular
             } else {
-                label = "Ցանց"
+                kind = .network
             }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                self.activeRouteLabel = label
+                self.activeRouteKind = kind
                 self.isConnected = ok
                 self.notifyMenuBar()
             }
